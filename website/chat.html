@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content, viewport-fit=cover">
+<title>Friends Chat — Hamja Edu</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1565C0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hamja Edu Chat">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="img/icon-512.png">
+<link rel="icon" type="image/jpeg" href="img/hamja_edu_logo.jpg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/study-timer.css">
+<link rel="stylesheet" href="css/chat.css">
+<link rel="stylesheet" href="css/call.css">
+</head>
+<body class="standalone-chat-page">
+
+<!-- Animated Login / Signup Auth Gate -->
+<div class="sc-auth-gate" id="scAuthGate" style="display:none;">
+    <div class="sc-auth-bg-shapes" aria-hidden="true">
+        <span class="sc-orb sc-orb-1"></span>
+        <span class="sc-orb sc-orb-2"></span>
+        <span class="sc-orb sc-orb-3"></span>
+        <span class="sc-particle p1"></span>
+        <span class="sc-particle p2"></span>
+        <span class="sc-particle p3"></span>
+        <span class="sc-particle p4"></span>
+        <span class="sc-particle p5"></span>
+        <span class="sc-particle p6"></span>
+    </div>
+    <div class="sc-auth-card" id="scAuthCard">
+        <div class="sc-auth-lang-toggle" id="scAuthLangToggle" role="group" aria-label="Language toggle">
+            <button type="button" data-lang-toggle="bn" class="active">বাং</button>
+            <button type="button" data-lang-toggle="en">EN</button>
+        </div>
+
+        <div class="sc-auth-panel active" id="scAuthMainPanel">
+            <div class="sc-auth-stagger s1">
+                <img src="img/hamja_edu_logo.jpg" alt="Hamja Edu Logo" class="sc-auth-logo-img">
+                <h2 class="sc-auth-title" id="scAuthTitle" data-i18n="auth.chatWelcomeTitle">Hamja Edu Chat-এ স্বাগতম</h2>
+                <p class="sc-auth-sub" id="scAuthSub" data-i18n="auth.chatWelcomeSub">বন্ধুদের সাথে দ্রুত ও নিরাপদ চ্যাট করতে লগইন করুন।</p>
+            </div>
+
+            <div class="sc-auth-tabs sc-auth-stagger s2" id="scAuthTabs">
+                <div class="sc-auth-tab-slider" aria-hidden="true"></div>
+                <button type="button" class="sc-auth-tab active" data-mode="login" data-i18n="auth.tabLogin">লগইন</button>
+                <button type="button" class="sc-auth-tab" data-mode="signup" data-i18n="auth.tabSignup">সাইন আপ</button>
+            </div>
+
+            <form class="sc-auth-form sc-auth-stagger s3" id="scAuthForm" novalidate>
+                <div class="sc-float-group has-icon" id="scNameField" style="display:none;">
+                    <input type="text" class="sc-float-input" id="scAuthName" placeholder=" " autocomplete="name">
+                    <label class="sc-float-label" for="scAuthName" data-i18n="auth.nameLabel">আপনার নাম</label>
+                    <i class="fas fa-user sc-input-ico" aria-hidden="true"></i>
+                    <i class="fas fa-circle-check sc-valid-ico" id="scNameValidIco" aria-hidden="true"></i>
+                </div>
+                <div class="sc-float-group has-icon" id="scEmailField">
+                    <input type="email" class="sc-float-input" id="scAuthEmail" placeholder=" " autocomplete="email" inputmode="email">
+                    <label class="sc-float-label" for="scAuthEmail" data-i18n="auth.emailLabel">ইমেইল ঠিকানা</label>
+                    <i class="fas fa-envelope sc-input-ico" aria-hidden="true"></i>
+                    <i class="fas fa-circle-check sc-valid-ico" id="scEmailValidIco" aria-hidden="true"></i>
+                </div>
+                <div class="sc-float-group has-icon has-pass" id="scPassField" style="margin-bottom:6px;">
+                    <input type="password" class="sc-float-input" id="scAuthPassword" placeholder=" " autocomplete="current-password">
+                    <label class="sc-float-label" for="scAuthPassword" data-i18n="auth.passLabel">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+                    <i class="fas fa-lock sc-input-ico" aria-hidden="true"></i>
+                    <i class="fas fa-circle-check sc-valid-ico sc-valid-pass" id="scPassValidIco" aria-hidden="true"></i>
+                    <button type="button" class="sc-pass-toggle" id="scPassToggleBtn" aria-label="Show or hide password">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div class="sc-pw-strength" id="scPwStrengthWrap" style="display:none;" aria-live="polite">
+                    <div class="sc-pw-bars">
+                        <span class="sc-pw-bar"></span>
+                        <span class="sc-pw-bar"></span>
+                        <span class="sc-pw-bar"></span>
+                        <span class="sc-pw-bar"></span>
+                    </div>
+                    <span class="sc-pw-label" id="scPwStrengthLabel"></span>
+                </div>
+                <div id="scForgotRow" style="text-align:right;margin-bottom:8px;">
+                    <button type="button" class="sc-forgot-link" id="scForgotBtn" data-i18n="auth.forgotLink">পাসওয়ার্ড ভুলে গেছেন?</button>
+                </div>
+                <div class="sc-auth-error" id="scAuthError" role="alert"></div>
+                <button type="submit" class="sc-btn full sc-auth-submit-btn" id="scAuthSubmit">
+                    <i class="fas fa-spinner fa-spin" id="scAuthSpinner" style="display:none;"></i>
+                    <i class="fas fa-check sc-submit-check" id="scAuthSubmitCheck" style="display:none;" aria-hidden="true"></i>
+                    <span id="scAuthSubmitText" data-i18n="auth.submitLogin">লগইন</span>
+                </button>
+                <div class="sc-auth-divider">
+                    <span></span>
+                    <em data-i18n="auth.or">অথবা</em>
+                    <span></span>
+                </div>
+                <button type="button" class="sc-btn full ghost sc-google-btn" id="scGoogleLoginBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.24v3.15C3.26 21.36 7.33 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.24C.45 8.15 0 9.99 0 12s.45 3.85 1.24 5.42l4.04-3.15z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.24 6.58l4.04 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/></svg>
+                    <span data-i18n="auth.googleBtn">Google দিয়ে লগইন করুন</span>
+                </button>
+            </form>
+
+            <p class="sc-auth-security-note sc-auth-stagger s4">
+                <i class="fas fa-shield-alt" style="color:#22C55E;"></i>
+                <span data-i18n="auth.securityNote">আপনার তথ্য নিরাপদে এনক্রিপ্টেড থাকে।</span>
+            </p>
+        </div>
+
+        <div class="sc-auth-panel sc-forgot-panel" id="scForgotPanel" style="display:none;">
+            <button type="button" class="sc-forgot-back-ico" id="scForgotBackBtn" aria-label="Back to login">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+
+            <div class="sc-forgot-badge" id="scForgotBadge" aria-hidden="true">
+                <i class="fas fa-key"></i>
+            </div>
+
+            <h2 class="sc-auth-title" data-i18n="auth.forgotTitle">পাসওয়ার্ড রিসেট</h2>
+            <p class="sc-auth-sub" id="scForgotDesc" data-i18n="auth.forgotSub">আপনার নিবন্ধিত ইমেইল লিখুন, পাসওয়ার্ড রিসেট লিংক পাঠানো হবে।</p>
+
+            <form class="sc-auth-form" id="scForgotPanelForm" novalidate>
+                <div class="sc-float-group has-icon" id="scForgotEmailField">
+                    <input type="email" class="sc-float-input" id="scForgotPanelEmail" placeholder=" " autocomplete="email" inputmode="email">
+                    <label class="sc-float-label" for="scForgotPanelEmail" data-i18n="auth.emailLabel">ইমেইল ঠিকানা</label>
+                    <i class="fas fa-envelope sc-input-ico" aria-hidden="true"></i>
+                    <i class="fas fa-circle-check sc-valid-ico" id="scForgotValidIco" aria-hidden="true"></i>
+                </div>
+
+                <div class="sc-auth-error" id="scForgotPanelResult" role="alert"></div>
+
+                <button type="submit" class="sc-btn full sc-auth-submit-btn" id="scForgotPanelSubmit">
+                    <i class="fas fa-spinner fa-spin" id="scForgotSpinner" style="display:none;"></i>
+                    <i class="fas fa-paper-plane" id="scForgotSendIco" aria-hidden="true"></i>
+                    <span id="scForgotSubmitText" data-i18n="auth.forgotSend">রিসেট লিংক পাঠান</span>
+                </button>
+            </form>
+
+            <div class="sc-forgot-success-box" id="scForgotSuccessBox" style="display:none;">
+                <div class="sc-envelope-anim" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" width="64" height="64">
+                        <rect x="8" y="22" width="48" height="32" rx="6" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2.5"/>
+                        <path class="sc-env-flap" d="M8 24 L32 40 L56 24" fill="none" stroke="#1E88E5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle class="sc-env-check-bg" cx="48" cy="18" r="11" fill="#22C55E"/>
+                        <path class="sc-env-check" d="M43 18 L46.5 21.5 L53.5 14.5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <p class="sc-forgot-privacy-msg" data-i18n="auth.forgotPrivacySent">যদি এই ইমেইলে অ্যাকাউন্ট থাকে তবে রিসেট লিংক পাঠানো হয়েছে। ইনবক্স ও স্প্যাম দেখুন।</p>
+                <div class="sc-forgot-actions">
+                    <button type="button" class="sc-btn full orange" id="scForgotResendBtn"></button>
+                    <button type="button" class="sc-btn full ghost" id="scForgotOpenEmailBtn">
+                        <i class="fas fa-envelope-open-text"></i>
+                        <span data-i18n="auth.forgotOpenEmail">ইমেইল অ্যাপ খুলুন</span>
+                    </button>
+                    <button type="button" class="sc-forgot-back-link" id="scForgotSuccessBackBtn">
+                        <i class="fas fa-arrow-left"></i>
+                        <span data-i18n="auth.forgotBackLogin">লগইনে ফিরুন</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top App Header -->
+<header class="sc-header" style="padding:10px 0;">
+    <div class="sc-header-inner">
+        <a href="index.html" class="sc-logo">
+            <img src="img/hamja_edu_logo.jpg" alt="Hamja Edu" class="sc-logo-img" style="width:38px;height:38px;border-radius:10px;">
+            <div>
+                <div class="sc-logo-text" style="font-size:1.05rem;">Hamja Edu</div>
+                <div class="sc-logo-sub" data-i18n="app.backToTimer">← Study Timer-এ ফিরুন</div>
+            </div>
+        </a>
+        <div class="sc-header-actions">
+            <button type="button" class="sc-data-badge" id="scDataModeBadge" style="display:none;" aria-label="Basic Mode" data-i18n="dataMode.badgeShort">বেসিক</button>
+            <button class="sc-icon-btn" id="scChatThemeToggle" type="button" title="Dark / Light Mode" aria-label="Toggle theme">
+                <i class="fas fa-moon" id="scChatThemeIcon"></i>
+            </button>
+            <a class="sc-user-chip" id="scUserChip" href="index.html#profile">
+                <div class="sc-avatar" id="scUserAvatar">?</div>
+                <small id="scUserName" data-i18n="app.loading">লোড হচ্ছে…</small>
+            </a>
+        </div>
+    </div>
+</header>
+
+<div class="sc-chat-page-shell">
+    <div class="sc-chat-layout" id="scChatLayout">
+
+        <!-- Chat List Sidebar -->
+        <aside class="sc-chat-sidebar">
+            <div class="sc-chat-list-topbar">
+                <a href="index.html" class="sc-chat-icon-44" aria-label="Back to Study Timer" data-i18n-title="app.backToTimer">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <h1 class="sc-chat-list-title" data-i18n="chat.title">Chats</h1>
+                <button type="button" class="sc-chat-icon-44" id="scChatListRefreshBtn" aria-label="Refresh chats" data-i18n-title="chat.refreshBtnTitle">
+                    <i class="fas fa-rotate"></i>
+                </button>
+                <button type="button" class="sc-chat-icon-44" id="scToggleFriendSearch" aria-label="Search friends" data-i18n-title="friends.searchBtn">
+                    <i class="fas fa-search"></i>
+                </button>
+                <button type="button" class="sc-chat-icon-44" id="scNewChatBtn" aria-label="New chat" data-i18n-title="chat.newChatTitle">
+                    <i class="fas fa-pen-to-square"></i>
+                </button>
+            </div>
+
+            <div class="sc-chat-search-wrap" id="scChatSearchWrap">
+                <div class="sc-chat-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="scChatSearch" data-i18n-placeholder="chat.searchFriendsPlaceholder" placeholder="বন্ধু বা মেসেজ খুঁজুন…" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="sc-chat-pills" id="scChatFilterPills" role="tablist">
+                <button type="button" class="sc-chat-pill active" data-filter="all" data-i18n="chat.filterAll">সব</button>
+                <button type="button" class="sc-chat-pill" data-filter="unread" data-i18n="chat.filterUnread">অপঠিত</button>
+                <button type="button" class="sc-chat-pill" data-filter="online" data-i18n="chat.filterOnline">অনলাইন বন্ধু</button>
+            </div>
+
+            <div class="sc-chat-friends" id="scChatFriendsList"></div>
+        </aside>
+
+        <!-- Conversation View -->
+        <div class="sc-chat-conversation">
+            <div id="scSlowNetBannerHost"></div>
+            <div class="sc-chat-empty-state" id="scChatEmptyState">
+                <i class="fas fa-comments"></i>
+                <p style="white-space:pre-line;" data-i18n="chat.emptyPickFriend">একজন বন্ধু নির্বাচন করে
+সুপারফাস্ট চ্যাট শুরু করুন</p>
+            </div>
+
+            <div class="sc-chat-active" id="scChatActive" style="display:none;">
+                <header class="sc-chat-header">
+                    <button class="sc-chat-back" id="scChatBack" type="button" aria-label="Back to chats">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="sc-chat-header-avatar" id="scChatHeaderAvatar">?</div>
+                    <div class="sc-chat-header-info" id="scChatHeaderInfo">
+                        <div class="sc-chat-header-name" id="scChatHeaderName" data-i18n="app.friendFallback">বন্ধু</div>
+                        <div class="sc-chat-header-status" id="scChatHeaderStatus" data-i18n="chat.offline">অফলাইন</div>
+                    </div>
+                    <button class="sc-chat-hbtn" id="scChatCallBtn" type="button" aria-label="Audio call" data-i18n-title="call.btnTitle">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    </button>
+                    <button class="sc-chat-hbtn" id="scChatSearchBtn" type="button" aria-label="Search in chat">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="sc-chat-hbtn" id="scChatMenuBtn" type="button" aria-label="Chat options">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </header>
+
+                <div class="sc-chat-searchbar" id="scChatSearchBar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="scChatSearchInput" data-i18n-placeholder="chat.searchChatPlaceholder" placeholder="চ্যাটে খুঁজুন…" autocomplete="off">
+                    <span class="sc-search-count" id="scSearchCount">0/0</span>
+                    <button class="sc-search-nav" id="scSearchPrev" type="button" aria-label="Previous"><i class="fas fa-chevron-up"></i></button>
+                    <button class="sc-search-nav" id="scSearchNext" type="button" aria-label="Next"><i class="fas fa-chevron-down"></i></button>
+                    <button class="sc-search-nav" id="scSearchClose" type="button" aria-label="Close search"><i class="fas fa-times"></i></button>
+                </div>
+
+                <div class="sc-pinned-bar" id="scPinnedBar">
+                    <i class="fas fa-thumbtack"></i>
+                    <div class="sc-pinned-content">
+                        <div class="sc-pinned-name" id="scPinnedName"></div>
+                        <div class="sc-pinned-text" id="scPinnedText"></div>
+                    </div>
+                    <button type="button" class="sc-pinned-unpin" id="scPinnedUnpin" aria-label="Unpin">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="sc-offline-banner" id="scChatOfflineBanner" style="display:none;">
+                    <i class="fas fa-wifi"></i>
+                    <span id="scChatOfflineText"></span>
+                </div>
+
+                <div class="sc-chat-messages" id="scChatMessages"></div>
+
+                <!-- Floating Scroll-to-Bottom Button -->
+                <button type="button" class="sc-scroll-bottom-btn" id="scScrollBottomBtn" aria-label="Scroll to latest messages">
+                    <i class="fas fa-arrow-down"></i>
+                    <span class="sc-scroll-bottom-badge" id="scScrollBottomBadge">0</span>
+                </button>
+
+                <div class="sc-typing-preview" id="scTypingPreview">
+                    <div class="sc-typing-bubble">
+                        <div class="sc-typing-title">
+                            <span id="scTypingTitle" data-i18n="chat.typing">লিখছে…</span>
+                            <span class="sc-typing-dots"><span></span><span></span><span></span></span>
+                        </div>
+                        <div class="sc-typing-text" id="scTypingText"></div>
+                    </div>
+                </div>
+
+                <div class="sc-reply-bar" id="scReplyBar">
+                    <i class="fas fa-reply sc-reply-bar-icon"></i>
+                    <div class="sc-reply-bar-content">
+                        <div class="sc-reply-bar-name" id="scReplyBarName"></div>
+                        <div class="sc-reply-bar-text" id="scReplyBarText"></div>
+                    </div>
+                    <button type="button" class="sc-reply-bar-close" id="scReplyBarClose" aria-label="Cancel reply">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="sc-edit-bar" id="scEditBar">
+                    <i class="fas fa-pen sc-reply-bar-icon"></i>
+                    <div class="sc-reply-bar-content">
+                        <div class="sc-reply-bar-name" data-i18n="chat.editingTitle">মেসেজ সম্পাদনা হচ্ছে</div>
+                        <div class="sc-reply-bar-text" id="scEditBarText"></div>
+                    </div>
+                    <button type="button" class="sc-reply-bar-close" id="scEditBarClose" aria-label="Cancel edit">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="sc-block-notice" id="scBlockNotice">
+                    <i class="fas fa-ban"></i><span id="scBlockNoticeText"></span>
+                </div>
+
+                <div class="sc-photo-preview-bar" id="scPhotoPreviewBar">
+                    <div class="sc-photo-preview-list" id="scPhotoPreviewList"></div>
+                    <span class="sc-photo-preview-count" id="scPhotoPreviewCount"></span>
+                </div>
+
+                <div class="sc-compose-shell" id="scComposeShell">
+                    <div class="sc-photo-source-menu" id="scPhotoSourceMenu" role="menu" aria-hidden="true">
+                        <button type="button" class="sc-photo-src-item" id="scPhotoPickGallery" data-photo-src="gallery" role="menuitem">
+                            <span class="sc-photo-src-ico gallery" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                            </span>
+                            <span class="sc-photo-src-label" data-i18n="chat.galleryLabel">গ্যালারি</span>
+                        </button>
+                        <button type="button" class="sc-photo-src-item" id="scPhotoPickCamera" data-photo-src="camera" role="menuitem">
+                            <span class="sc-photo-src-ico camera" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                            </span>
+                            <span class="sc-photo-src-label" data-i18n="chat.cameraLabel">ক্যামেরা</span>
+                        </button>
+                    </div>
+
+                    <form class="sc-chat-compose" id="scChatCompose" autocomplete="off">
+                        <input type="file" id="scChatPhotoInput" accept="image/*" multiple style="display:none;">
+                        <input type="file" id="scChatCameraInput" accept="image/*" capture="environment" style="display:none;">
+                        <button type="button" class="sc-chat-attach-btn" id="scChatAttachBtn" aria-label="Attach photo" data-i18n-title="chat.attachPhoto" title="ছবি পাঠান">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                        </button>
+                        <input type="text" id="scChatInput" data-i18n-placeholder="chat.composePlaceholder" placeholder="মেসেজ লিখুন…" autocomplete="off">
+                        <button type="submit" class="sc-chat-action-btn mic-idle" id="scChatSend" aria-label="Record voice message">
+                            <span class="sc-act-ico sc-ico-mic" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                            </span>
+                            <span class="sc-act-ico sc-ico-send" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                            </span>
+                        </button>
+                    </form>
+
+                    <div class="sc-voice-rec-bar" id="scVoiceRecordBar" aria-hidden="true">
+                        <div class="sc-voice-rec-left">
+                            <button type="button" class="sc-voice-rec-cancel-tap" id="scVoiceRecCancelBtn" data-i18n-aria-label="chat.voiceDelete" aria-label="রেকর্ডিং মুছুন">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                            </button>
+                            <span class="sc-rec-dot" aria-hidden="true"></span>
+                            <span class="sc-rec-timer" id="scVoiceRecTimer">0:00</span>
+                        </div>
+                        <div class="sc-voice-rec-mid">
+                            <div class="sc-rec-waveform" id="scVoiceRecWaveform" aria-hidden="true"></div>
+                            <span class="sc-rec-slide-hint" id="scVoiceSlideHint" data-i18n="chat.voiceSlideCancel">← বামে স্লাইড করে বাতিল</span>
+                        </div>
+                        <button type="button" class="sc-voice-rec-hold-btn" id="scVoiceRecActionBtn" data-i18n-aria-label="chat.voiceRecordBtn" aria-label="ভয়েস মেসেজ রেকর্ড করুন">
+                            <span class="sc-rec-ico-mic" aria-hidden="true">
+                                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                            </span>
+                            <span class="sc-rec-ico-trash" aria-hidden="true">
+                                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                            </span>
+                        </button>
+                    </div>
+
+                    <div class="sc-voice-preview-bar" id="scVoicePreviewBar" aria-hidden="true">
+                        <button type="button" class="sc-voice-prev-del" id="scVoicePrevDelete" data-i18n-aria-label="chat.voiceDelete" aria-label="রেকর্ডিং মুছুন">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                        </button>
+                        <div class="sc-voice-prev-player">
+                            <button type="button" class="sc-voice-prev-play" id="scVoicePrevPlay" data-i18n-aria-label="chat.voicePlay" aria-label="চালান">
+                                <span class="sc-vp-play"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
+                                <span class="sc-vp-pause"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/></svg></span>
+                            </button>
+                            <div class="sc-voice-prev-bars" id="scVoicePrevBars" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+                            <span class="sc-voice-prev-time" id="scVoicePrevTime">0:00</span>
+                        </div>
+                        <button type="button" class="sc-voice-prev-send" id="scVoicePrevSend" data-i18n-aria-label="chat.voiceSend" aria-label="ভয়েস পাঠান">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Sheet -->
+<div class="sc-backdrop" id="scBackdrop"></div>
+<div class="sc-sheet" id="scSheet" role="dialog" aria-modal="true">
+    <div class="sc-sheet-handle"></div>
+    <div class="sc-sheet-title" id="scSheetTitle"></div>
+    <div class="sc-sheet-body" id="scSheetBody"></div>
+</div>
+
+<!-- Floating Message Reaction Capsule Bar -->
+<div class="sc-reaction-popup" id="scReactionPopup" role="dialog" aria-label="Reactions" aria-hidden="true">
+    <div class="sc-reaction-list" id="scReactionList"></div>
+    <button type="button" class="sc-reaction-more-btn" id="scReactionMoreBtn" aria-label="More options">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+    </button>
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="sc-modal-bg" id="scModalBg"></div>
+<div class="sc-modal" id="scForgotModal">
+    <button type="button" class="sc-modal-close" data-close="scForgotModal"><i class="fas fa-times"></i></button>
+    <h3 class="sc-modal-title"><i class="fas fa-key"></i> <span data-i18n="auth.forgotTitle">পাসওয়ার্ড রিসেট</span></h3>
+    <p style="font-size:.88rem;color:var(--muted);margin-bottom:14px;" data-i18n="auth.forgotSub">আপনার নিবন্ধিত ইমেইল লিখুন, পাসওয়ার্ড রিসেট লিংক পাঠানো হবে।</p>
+    <div id="scForgotSuccessAnim" style="display:none;text-align:center;margin-bottom:12px;">
+        <div class="sc-complete-icon" style="width:58px;height:58px;font-size:1.5rem;"><i class="fas fa-envelope-circle-check"></i></div>
+    </div>
+    <form id="scForgotForm" novalidate>
+        <div class="sc-field">
+            <label for="scForgotEmail" data-i18n="auth.emailLabel">ইমেইল ঠিকানা</label>
+            <input type="email" class="sc-input" id="scForgotEmail" placeholder="example@gmail.com">
+        </div>
+        <div class="sc-auth-error" id="scForgotResult"></div>
+        <button type="submit" class="sc-btn full" id="scForgotSubmit"><i class="fas fa-paper-plane"></i> <span data-i18n="auth.forgotSend">রিসেট লিংক পাঠান</span></button>
+    </form>
+</div>
+
+<!-- Privacy Modal -->
+<div class="sc-modal" id="scPrivacyModal">
+    <button type="button" class="sc-modal-close" data-close="scPrivacyModal"><i class="fas fa-times"></i></button>
+    <h3 class="sc-modal-title"><i class="fas fa-shield-halved"></i> <span data-i18n="privacy.title">Privacy Rules &amp; Policy</span></h3>
+    <div style="font-size:.88rem;color:var(--text);margin-top:14px;line-height:1.65;">
+        <p style="margin-bottom:12px;font-weight:600;color:var(--primary);" data-i18n="privacy.intro">Hamja Edu অ্যাপ ব্যবহারকারীদের তথ্যের পূর্ণ সুরক্ষা ও গোপনীয়তা বজায় রাখার অঙ্গীকার:</p>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="sc-privacy-box"><strong data-i18n="privacy.b1Title">🔒 ১. ব্যবহারকারীর ডেটা ও অ্যাকাউন্ট</strong><span data-i18n="privacy.b1Body">ব্যবহারকারীর নাম, ইমেইল ও পাসওয়ার্ড সুরক্ষিতভাবে ফায়ারবেস ক্লাউডে এনক্রিপ্ট থাকে।</span></div>
+            <div class="sc-privacy-box"><strong data-i18n="privacy.b2Title">💬 ২. চ্যাট ও মেসেজ গোপনীয়তা</strong><span data-i18n="privacy.b2Body">বন্ধুদের মধ্যকার প্রতিটি বার্তা সম্পূর্ণ ব্যক্তিগত। কারো সাথে শেয়ার করা হয় না।</span></div>
+            <div class="sc-privacy-box"><strong data-i18n="privacy.b3Title">🚫 ৩. তৃতীয় পক্ষের কাছে শেয়ার নিষিদ্ধ</strong><span data-i18n="privacy.b3Body">কোনো থার্ড পার্টি বা বিজ্ঞাপনদাতার কাছে তথ্য বিক্রয় বা শেয়ার করা হয় না।</span></div>
+        </div>
+        <div class="sc-settings-credit" style="text-align:center;font-size:0.75rem;color:var(--muted);margin:14px 0 6px;opacity:0.85;">
+            Animated emoji by <a href="https://github.com/googlefonts/noto-emoji-animation" target="_blank" rel="noopener noreferrer" style="color:var(--primary);text-decoration:none;">Google Noto Emoji</a> (CC BY 4.0)
+        </div>
+        <button type="button" class="sc-btn full green" style="margin-top:16px;" onclick="closePrivacyModal()"><i class="fas fa-check"></i> <span data-i18n="privacy.understood">বুঝতে পেরেছি</span></button>
+    </div>
+</div>
+
+<!-- Fullscreen Photo Viewer -->
+<div class="sc-photo-viewer" id="scPhotoViewer" role="dialog" aria-modal="true">
+    <div class="sc-photo-viewer-top">
+        <button type="button" class="sc-photo-viewer-btn" id="scPhotoViewerClose" aria-label="Close">
+            <i class="fas fa-times"></i>
+        </button>
+        <button type="button" class="sc-photo-viewer-btn" id="scPhotoViewerDownload" aria-label="Download">
+            <i class="fas fa-download"></i>
+        </button>
+    </div>
+    <div class="sc-photo-viewer-stage" id="scPhotoViewerStage">
+        <img id="scPhotoViewerImg" src="" alt="Photo" draggable="false">
+    </div>
+    <div class="sc-photo-viewer-caption" id="scPhotoViewerCaption"></div>
+</div>
+
+<div class="sc-toast" id="scToast"><i class="fas fa-info-circle"></i><span id="scToastText"></span></div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
+<script src="js/i18n/bn.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/i18n/i18n.js"></script>
+<script src="js/core/firebase-init.js"></script>
+<script src="js/core/data-policy.js"></script>
+<script src="js/auth/auth-ui.js"></script>
+<script src="js/notifications/notif-bridge.js"></script>
+<script src="js/call/webrtc-call.js"></script>
+<script src="js/chat/emoji-anim.js"></script>
+<script src="js/chat.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js')
+            .then(function (reg) { console.log('Hamja Edu Chat PWA ServiceWorker active:', reg.scope); })
+            .catch(function (err) { console.warn('PWA SW registration failed:', err); });
+    });
+}
+</script>
+</body>
+</html>

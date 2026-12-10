@@ -1,0 +1,35 @@
+{
+  "name": "Hamja Edu — Study Timer & Circle",
+  "short_name": "Hamja Edu",
+  "description": "Study Timer and Friends Chat app with focus timer, activity feed, and audio calling.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0D47A1",
+  "theme_color": "#1565C0",
+  "lang": "bn",
+  "dir": "ltr",
+  "gcm_sender_id": "103953800507",
+  "categories": ["education", "productivity", "social"],
+  "icons": [
+    {
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

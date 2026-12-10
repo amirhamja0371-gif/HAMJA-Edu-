@@ -1,0 +1,814 @@
+/* Hamja Edu — WebRTC Audio Call UI (Fullscreen Overlay + Slim Top Mini-Banner) */
+
+/* Slim Green Top Mini-Banner (pushes header down cleanly without overlap) */
+.sc-call-mini-banner {
+    flex: 0 0 auto;
+    width: 100%;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    background: linear-gradient(90deg, #15803D 0%, #16A34A 52%, #22C55E 100%);
+    color: #FFFFFF;
+    z-index: 650;
+    box-shadow: 0 4px 14px rgba(21, 128, 61, 0.28);
+    transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.sc-call-mini-banner.show {
+    max-height: 46px;
+    opacity: 1;
+}
+.sc-call-mini-banner.reconnecting {
+    background: linear-gradient(90deg, #B45309 0%, #D97706 55%, #F59E0B 100%);
+    box-shadow: 0 4px 14px rgba(180, 83, 9, 0.28);
+}
+.sc-call-mini-inner {
+    height: 42px;
+    padding: 0 12px 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    max-width: 980px;
+    margin: 0 auto;
+}
+.sc-call-mini-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+}
+.sc-call-mini-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    flex: 0 0 auto;
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+    animation: scCallMiniPulse 1.5s ease-in-out infinite;
+}
+@keyframes scCallMiniPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.65); }
+    50% { transform: scale(1.12); box-shadow: 0 0 0 6px rgba(255, 255, 255, 0); }
+}
+.sc-call-mini-text {
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.sc-call-mini-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+.sc-call-mini-expand {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.16s ease;
+}
+.sc-call-mini-end {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: #EF4444;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+    transition: transform 0.14s ease, background 0.16s ease;
+}
+.sc-call-mini-expand:active,
+.sc-call-mini-end:active {
+    transform: scale(0.9);
+}
+
+/* Fullscreen Call Screen Overlay */
+.sc-call-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 980;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    background: radial-gradient(120% 85% at 50% 18%, #1565C0 0%, #0B2552 46%, #07132A 100%);
+    color: #FFFFFF;
+    padding: max(14px, env(safe-area-inset-top, 14px)) 20px max(24px, env(safe-area-inset-bottom, 24px));
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.94);
+    transition: opacity 0.26s ease, transform 0.34s cubic-bezier(0.34, 1.35, 0.64, 1);
+    -webkit-user-select: none;
+    user-select: none;
+    --call-speak-level: 0;
+}
+.sc-call-overlay.open {
+    display: flex;
+}
+.sc-call-overlay.visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Ambient blurred photo scrim */
+.sc-call-bg-photo {
+    position: absolute;
+    inset: -32px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(44px) saturate(1.25);
+    opacity: 0;
+    transform: scale(1.1);
+    transition: opacity 0.45s ease;
+    pointer-events: none;
+    z-index: 0;
+}
+.sc-call-bg-photo.has-img {
+    opacity: 0.22;
+}
+.sc-call-bg-vignette {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(6, 16, 38, 0.48) 0%, rgba(7, 19, 42, 0.56) 55%, rgba(5, 12, 28, 0.88) 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Top Bar */
+.sc-call-topbar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+}
+.sc-call-min-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: transform 0.15s ease, background 0.18s ease;
+}
+.sc-call-min-btn:active {
+    transform: scale(0.9);
+}
+.sc-call-top-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    text-align: center;
+}
+.sc-call-top-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.92);
+}
+.sc-call-top-enc {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: rgba(191, 219, 254, 0.84);
+}
+
+/* 3-bar Signal Quality Indicator */
+.sc-call-quality {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 8px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    padding-bottom: 14px;
+    backdrop-filter: blur(8px);
+}
+.sc-call-qbar {
+    width: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.25);
+    transition: background 0.25s ease;
+}
+.sc-call-qbar.b1 { height: 6px; }
+.sc-call-qbar.b2 { height: 10px; }
+.sc-call-qbar.b3 { height: 15px; }
+.sc-call-quality.good .sc-call-qbar { background: #4ADE80; }
+.sc-call-quality.fair .sc-call-qbar.b1,
+.sc-call-quality.fair .sc-call-qbar.b2 { background: #FACC15; }
+.sc-call-quality.poor .sc-call-qbar.b1 { background: #F87171; }
+
+/* Center Avatar & Identity Stage */
+.sc-call-center {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px 10px 24px;
+}
+.sc-call-avatar-stage {
+    position: relative;
+    width: 156px;
+    height: 156px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+.sc-call-pulse-ring {
+    position: absolute;
+    inset: 13px;
+    border-radius: 50%;
+    border: 2px solid rgba(147, 197, 253, 0.55);
+    opacity: 0;
+    pointer-events: none;
+}
+.sc-call-overlay.is-ringing .sc-call-pulse-ring {
+    animation: scCallRingWave 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.sc-call-overlay.is-ringing .sc-call-pulse-ring.r2 {
+    animation-delay: 0.72s;
+}
+.sc-call-overlay.is-ringing .sc-call-pulse-ring.r3 {
+    animation-delay: 1.44s;
+}
+@keyframes scCallRingWave {
+    0% {
+        transform: scale(0.96);
+        opacity: 0.72;
+    }
+    100% {
+        transform: scale(1.62);
+        opacity: 0;
+    }
+}
+
+.sc-call-speak-halo {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, rgba(30, 136, 229, 0.14) 60%, transparent 75%);
+    opacity: calc(0.15 + var(--call-speak-level, 0) * 0.85);
+    transform: scale(calc(0.96 + var(--call-speak-level, 0) * 0.24));
+    transition: transform 0.1s linear, opacity 0.12s linear;
+    pointer-events: none;
+}
+.sc-call-overlay:not(.is-connected) .sc-call-speak-halo {
+    opacity: 0;
+}
+
+.sc-call-avatar {
+    position: relative;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563EB 0%, #1E88E5 55%, #38BDF8 100%);
+    border: 3.5px solid rgba(255, 255, 255, 0.88);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    overflow: hidden;
+    z-index: 2;
+}
+.sc-call-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.sc-call-peer-name {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #FFFFFF;
+    max-width: min(320px, 88vw);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 8px;
+}
+.sc-call-status {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: rgba(219, 234, 254, 0.92);
+    min-height: 24px;
+    transition: opacity 0.2s ease;
+}
+.sc-call-status.reconnecting {
+    color: #FDE047;
+}
+.sc-call-status.error {
+    color: #FCA5A5;
+}
+.sc-call-timer {
+    margin-top: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 1.85rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    color: #E0F2FE;
+    min-height: 36px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.sc-call-timer.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 5-bar Live Speaking Waveform under Avatar */
+.sc-call-wave-bars {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 22px;
+    margin-top: 8px;
+    opacity: 0;
+    transition: opacity 0.24s ease;
+}
+.sc-call-overlay.is-connected .sc-call-wave-bars {
+    opacity: 1;
+}
+.sc-call-wave-bar {
+    width: 4px;
+    height: 18px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #7DD3FC 0%, #38BDF8 100%);
+    transform-origin: center;
+    transform: scaleY(0.24);
+    transition: transform 0.09s linear;
+}
+.sc-call-wave-bar.b1 { transform: scaleY(calc(0.22 + var(--wv1, 0) * 0.78)); }
+.sc-call-wave-bar.b2 { transform: scaleY(calc(0.22 + var(--wv2, 0) * 0.78)); }
+.sc-call-wave-bar.b3 { transform: scaleY(calc(0.22 + var(--wv3, 0) * 0.78)); }
+.sc-call-wave-bar.b4 { transform: scaleY(calc(0.22 + var(--wv4, 0) * 0.78)); }
+.sc-call-wave-bar.b5 { transform: scaleY(calc(0.22 + var(--wv5, 0) * 0.78)); }
+
+/* Peer / Self Muted Pills & Connected Flash */
+.sc-call-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 28px;
+    margin-top: 8px;
+}
+.sc-call-pill-badge {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(10px);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #F8FAFC;
+}
+.sc-call-pill-badge.show {
+    display: inline-flex;
+}
+.sc-call-pill-badge.peer-muted {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: rgba(251, 191, 36, 0.45);
+    color: #FEF3C7;
+}
+.sc-call-pill-badge.connected-flash {
+    background: rgba(34, 197, 94, 0.26);
+    border-color: rgba(74, 222, 128, 0.55);
+    color: #DCFCE7;
+}
+
+/* Weak Network Top Warning Banner */
+.sc-call-weak-banner {
+    position: relative;
+    z-index: 3;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 8px auto 0;
+    padding: 7px 14px;
+    border-radius: 999px;
+    max-width: min(360px, 92vw);
+    background: rgba(234, 179, 8, 0.22);
+    border: 1px solid rgba(250, 204, 21, 0.48);
+    backdrop-filter: blur(12px);
+    color: #FEF9C3;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+.sc-call-weak-banner.show {
+    display: inline-flex;
+}
+
+/* Bottom Controls Dock */
+.sc-call-controls {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 6px;
+}
+.sc-call-aux-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    max-width: 360px;
+    padding: 10px 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(16px);
+}
+.sc-call-vol-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+.sc-call-vol-ico {
+    flex: 0 0 auto;
+    color: rgba(226, 232, 240, 0.92);
+    display: flex;
+    align-items: center;
+}
+.sc-call-vol-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.24);
+    outline: none;
+    cursor: pointer;
+}
+.sc-call-vol-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+}
+.sc-call-vol-val {
+    font-size: 0.74rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: rgba(226, 232, 240, 0.88);
+    min-width: 32px;
+    text-align: right;
+}
+.sc-call-ns-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease;
+}
+.sc-call-ns-btn:active {
+    transform: scale(0.94);
+}
+.sc-call-ns-btn.active {
+    background: rgba(56, 189, 248, 0.28);
+    border-color: rgba(125, 211, 252, 0.65);
+    color: #E0F2FE;
+}
+
+.sc-call-btn-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 24px;
+    width: 100%;
+    max-width: 360px;
+}
+.sc-call-btn-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 72px;
+}
+.sc-call-btn-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgba(226, 232, 240, 0.88);
+    text-align: center;
+}
+
+.sc-call-circle-btn {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.sc-call-circle-btn:active {
+    transform: scale(0.9);
+}
+.sc-call-circle-btn.active {
+    background: #FFFFFF;
+    color: #0B2552;
+    border-color: #FFFFFF;
+}
+.sc-call-circle-btn.lg {
+    width: 74px;
+    height: 74px;
+    border: none;
+}
+.sc-call-circle-btn.md-pill {
+    width: 56px;
+    height: 56px;
+}
+.sc-call-circle-btn.end {
+    background: #EF4444;
+    color: #FFFFFF;
+    box-shadow: 0 10px 28px rgba(239, 68, 68, 0.45);
+}
+.sc-call-circle-btn.accept {
+    background: #22C55E;
+    color: #FFFFFF;
+    box-shadow: 0 10px 28px rgba(34, 197, 94, 0.45);
+    animation: scCallAcceptPulse 1.6s ease-in-out infinite;
+}
+@keyframes scCallAcceptPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55), 0 10px 28px rgba(34, 197, 94, 0.45); }
+    50% { box-shadow: 0 0 0 14px rgba(34, 197, 94, 0), 0 10px 28px rgba(34, 197, 94, 0.45); }
+}
+
+/* Ended Summary Card */
+.sc-call-summary-card {
+    display: none;
+    padding: 12px 20px;
+    border-radius: 18px;
+    background: rgba(15, 23, 42, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(14px);
+    font-size: 1rem;
+    font-weight: 700;
+    color: #E2E8F0;
+    margin-top: 10px;
+}
+.sc-call-summary-card.show {
+    display: inline-block;
+}
+
+/* Audio Output & Quick-Reply Bottom Sheet */
+.sc-call-sheet-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 992;
+    background: rgba(4, 10, 24, 0.62);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+}
+.sc-call-sheet-bg.show {
+    display: flex;
+}
+.sc-call-sheet {
+    width: min(440px, 100%);
+    background: #0F1E3A;
+    color: #FFFFFF;
+    border-top-left-radius: 26px;
+    border-top-right-radius: 26px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 12px 18px max(22px, env(safe-area-inset-bottom, 22px));
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.48);
+}
+.sc-call-sheet-handle {
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.25);
+    margin: 0 auto 14px;
+}
+.sc-call-sheet-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    text-align: center;
+    color: #E2E8F0;
+}
+.sc-call-sheet-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.sc-call-out-option {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    font-size: 0.94rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+}
+.sc-call-out-option.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(125, 211, 252, 0.7);
+}
+.sc-call-out-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Leave-page confirmation dialog while call active */
+.sc-call-confirm-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 995;
+    background: rgba(6, 12, 26, 0.62);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.sc-call-confirm-bg.show {
+    display: flex;
+}
+.sc-call-confirm-card {
+    width: min(340px, 100%);
+    background: var(--card, #FFFFFF);
+    color: var(--text, #0F172A);
+    border: 1px solid var(--border, #E2E8F0);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.34);
+    text-align: center;
+}
+.sc-call-confirm-msg {
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.55;
+    margin-bottom: 16px;
+}
+.sc-call-confirm-actions {
+    display: flex;
+    gap: 10px;
+}
+.sc-call-confirm-actions button {
+    flex: 1;
+    min-height: 42px;
+    border-radius: 12px;
+    border: none;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.sc-call-confirm-stay {
+    background: var(--card-elevated, #F1F5F9);
+    color: var(--text, #0F172A);
+}
+.sc-call-confirm-leave {
+    background: #EF4444;
+    color: #FFFFFF;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sc-call-mini-dot,
+    .sc-call-pulse-ring,
+    .sc-call-circle-btn.accept {
+        animation: none !important;
+    }
+    .sc-call-overlay,
+    .sc-call-mini-banner,
+    .sc-call-circle-btn,
+    .sc-call-wave-bar {
+        transition: opacity 0.14s linear !important;
+        transform: none !important;
+    }
+}
+
+/* Hidden 5-Tap WebRTC Debug Panel */
+.sc-call-debug-panel {
+    position: relative;
+    z-index: 6;
+    display: none;
+    margin: 6px 14px 0;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(7, 14, 30, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    backdrop-filter: blur(10px);
+    color: #E2E8F0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.69rem;
+    line-height: 1.45;
+    text-align: left;
+    pointer-events: auto;
+}
+.sc-call-debug-panel.show {
+    display: block;
+}
+.sc-call-debug-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 800;
+    color: #93C5FD;
+    margin-bottom: 4px;
+}
+.sc-call-debug-pill {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(30, 136, 229, 0.26);
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    color: #BFDBFE;
+    font-size: 0.64rem;
+}
+.sc-call-debug-row {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0.92;
+}
+.sc-call-debug-err {
+    margin-top: 3px;
+    color: #FCA5A5;
+    word-break: break-word;
+}
+

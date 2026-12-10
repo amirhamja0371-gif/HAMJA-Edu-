@@ -1,0 +1,9 @@
+name = "hamja-edu-push"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+FIREBASE_PROJECT_ID = "guidebookbd"

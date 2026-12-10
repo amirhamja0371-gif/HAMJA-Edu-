@@ -1,0 +1,228 @@
+@font-face {
+    font-family: 'Hind Siliguri';
+    src: url('https://appassets.androidplatform.net/res/font/hind_siliguri.ttf') format('truetype');
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Noto Sans Bengali';
+    src: url('https://appassets.androidplatform.net/res/font/noto_sans_bengali.ttf') format('truetype');
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url('https://appassets.androidplatform.net/res/font/inter.ttf') format('truetype');
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('https://appassets.androidplatform.net/res/font/poppins.ttf') format('truetype');
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --primary: #1E88E5;
+    --primary-dark: #0D47A1;
+    --primary-soft: rgba(30, 136, 229, 0.12);
+    --grad: linear-gradient(135deg, #1E88E5 0%, #0D47A1 100%);
+    --grad-accent: linear-gradient(135deg, #FF9800 0%, #EF6C00 100%);
+    --grad-green: linear-gradient(135deg, #22C55E 0%, #15803D 100%);
+    --grad-danger: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%);
+
+    --accent: #FF9800;
+    --accent-y: #FFC107;
+    --green: #16A34A;
+    --danger: #DC2626;
+
+    --bg: #F4F7FB;
+    --bg-alt: #EBF2FC;
+    --card: #FFFFFF;
+    --card-elevated: #F8FAFF;
+    --text: #0F172A;
+    --text-secondary: #334155;
+    --muted: #64748B;
+    --border: #E2E8F0;
+
+    --sp-1: 8px;
+    --sp-2: 16px;
+    --sp-3: 24px;
+    --sp-4: 32px;
+
+    --r-sm: 12px;
+    --r-md: 16px;
+    --r-lg: 20px;
+    --r-xl: 24px;
+
+    --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 16px 40px rgba(13, 71, 161, 0.14);
+
+    --font-main: 'Hind Siliguri', 'Noto Sans Bengali', 'Inter', system-ui, -apple-system, sans-serif;
+    --body-lh: 1.62;
+}
+
+html[lang="en"] {
+    --font-main: 'Inter', 'Poppins', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+    --body-lh: 1.5;
+}
+
+html[lang="bn"] {
+    --font-main: 'Hind Siliguri', 'Noto Sans Bengali', 'Inter', system-ui, -apple-system, sans-serif;
+    --body-lh: 1.64;
+}
+
+/* Accent Color Presets */
+html[data-accent="emerald"] {
+    --primary: #10B981;
+    --primary-dark: #047857;
+    --primary-soft: rgba(16, 185, 129, 0.14);
+    --grad: linear-gradient(135deg, #10B981 0%, #047857 100%);
+}
+html[data-accent="indigo"] {
+    --primary: #6366F1;
+    --primary-dark: #4338CA;
+    --primary-soft: rgba(99, 102, 241, 0.14);
+    --grad: linear-gradient(135deg, #6366F1 0%, #3730A3 100%);
+}
+html[data-accent="orange"] {
+    --primary: #F59E0B;
+    --primary-dark: #B45309;
+    --primary-soft: rgba(245, 158, 11, 0.14);
+    --grad: linear-gradient(135deg, #F59E0B 0%, #C2410C 100%);
+}
+html[data-accent="aurora"] {
+    --primary: #8B5CF6;
+    --primary-dark: #6D28D9;
+    --primary-soft: rgba(139, 92, 246, 0.15);
+    --grad: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
+}
+html[data-accent="rose"] {
+    --primary: #F43F5E;
+    --primary-dark: #BE123C;
+    --primary-soft: rgba(244, 63, 94, 0.14);
+    --grad: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%);
+}
+html[data-accent="teal"] {
+    --primary: #14B8A6;
+    --primary-dark: #0F766E;
+    --primary-soft: rgba(20, 184, 166, 0.14);
+    --grad: linear-gradient(135deg, #14B8A6 0%, #0F766E 100%);
+}
+
+/* Deep Dark Mode Palette (#121418 bg, #1C1F26 cards) */
+html[data-theme="dark"],
+body.dark-mode {
+    --bg: #121418;
+    --bg-alt: #181B22;
+    --card: #1C1F26;
+    --card-elevated: #232730;
+    --text: #F1F5F9;
+    --text-secondary: #CBD5E1;
+    --muted: #94A3B8;
+    --border: #2A2F3A;
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+    --shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.6);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: var(--font-main);
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+    background: var(--bg);
+    color: var(--text);
+}
+
+body {
+    line-height: var(--body-lh);
+    min-height: 100vh;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+main, .sc-auth-gate, .sc-chat-page-shell {
+    transition: opacity 0.18s ease;
+}
+.sc-lang-fading {
+    opacity: 0 !important;
+}
+
+button, input, textarea, select {
+    font-family: inherit;
+    color: inherit;
+}
+
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+
+/* Skeleton Shimmer Loader */
+.sc-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: #E2E8F0;
+    border-radius: 10px;
+}
+html[data-theme="dark"] .sc-skeleton,
+body.dark-mode .sc-skeleton {
+    background: #252A34;
+}
+.sc-skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+    animation: scShimmer 1.35s infinite;
+}
+html[data-theme="dark"] .sc-skeleton::after,
+body.dark-mode .sc-skeleton::after {
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+}
+@keyframes scShimmer {
+    100% { transform: translateX(100%); }
+}
+
+/* Error Shake Animation */
+@keyframes scShake {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    18%, 54% { transform: translate3d(-7px, 0, 0); }
+    36%, 72% { transform: translate3d(7px, 0, 0); }
+    90% { transform: translate3d(-3px, 0, 0); }
+}
+.sc-shake {
+    animation: scShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+/* Tap Micro-interaction */
+.sc-pressable {
+    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, opacity 0.2s ease;
+}
+.sc-pressable:active {
+    transform: scale(0.96);
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

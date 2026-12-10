@@ -1,0 +1,11 @@
+{
+  "name": "hamja-edu-functions",
+  "description": "Firebase Cloud Functions for Hamja Edu instant high-priority FCM push notifications",
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^5.1.1"
+  }
+}

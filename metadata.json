@@ -1,0 +1,6 @@
+{
+  "name": "Study Timer",
+  "description": "Study Timer and Friends Chat app with background focus timer, dynamic notifications, and Google sign-in.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
